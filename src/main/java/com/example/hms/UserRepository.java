@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.*;
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
     boolean existsByEmail(String email);
+    java.util.List<User> findByRole(Role role);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)   // SELECT ... FOR UPDATE
     @Query("select u from User u where u.email = :email")
