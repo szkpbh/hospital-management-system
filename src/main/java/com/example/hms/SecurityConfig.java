@@ -25,7 +25,8 @@ public class SecurityConfig {
         converter.setJwtGrantedAuthoritiesConverter(roles);
         return http.csrf(c -> c.disable())   // safe here: bearer tokens, no cookies
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/**", "/error").permitAll()
+            .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/**", "/error",
+                    "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                     .anyRequest().authenticated())
             .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)))
             .build();
