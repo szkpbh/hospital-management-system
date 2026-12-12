@@ -2,6 +2,7 @@ package com.example.hms;
 
 import java.time.*;
 import java.util.List;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
@@ -17,9 +18,12 @@ public class AppointmentService {
 
     private final AppointmentRepository appointments;
     private final UserRepository users;
+    private final ApplicationEventPublisher events;
 
-    public AppointmentService(AppointmentRepository appointments, UserRepository users) {
+    public AppointmentService(AppointmentRepository appointments, UserRepository users,
+                              ApplicationEventPublisher events) {
         this.appointments = appointments; this.users = users;
+        this.events = events;
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -33,7 +37,9 @@ public class AppointmentService {
             throw error(HttpStatus.CONFLICT, "Doctor is already booked");
         if (appointments.existsByPatientAndStartTimeAndStatus(patient, start, Appointment.Status.BOOKED))
             throw error(HttpStatus.CONFLICT, "You already have an appointment then");
-        return View.of(appointments.save(new Appointment(patient, doctor, start)));
+        Appointment saved = appointments.save(new Appointment(patient, doctor, start));
+        events.publishEvent(new BookingMailer.Booked(patient.getEmail(), patient.getName(), doctor.getName(), start));
+        return View.of(saved);
     }
 
     @Transactional(readOnly = true)
