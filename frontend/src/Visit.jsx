@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api } from './api'
-import { Form, Icon } from './ui'
+import { Icon } from './ui'
+import RecordForm from './RecordForm'
 
 export default function Visit({ a, role, reload }) {
   const [record, setRecord] = useState(null)
@@ -10,9 +11,8 @@ export default function Visit({ a, role, reload }) {
   const run = fn => fn().catch(e => setMessage(e.message))
   const view = () => run(async () => { setMessage(''); setRecord(await api(url + '/record')) })
   const cancel = () => run(async () => { await api(url, { method: 'DELETE' }); reload() })
-  const save = async v => {
-    await api(url + '/record', { method: 'POST', body: { diagnosis: v.diagnosis,
-      prescriptions: [{ medicine: v.medicine, dosage: v.dosage, duration: v.duration }] } })
+  const save = async body => {
+    await api(url + '/record', { method: 'POST', body })
     setWriting(false); setMessage('Record saved')
   }
   const past = new Date(a.startTime) <= new Date()
@@ -29,7 +29,7 @@ export default function Visit({ a, role, reload }) {
         </div>
       )}
       {record && <p className="text-sm">{record.diagnosis}: {record.prescriptions.map(p => `${p.medicine}, ${p.dosage}, ${p.duration}`).join('; ')}</p>}
-      {writing && <Form label="Save record" onSubmit={save} fields={[['diagnosis', 'Diagnosis'], ['medicine', 'Medicine'], ['dosage', 'Dosage'], ['duration', 'Duration']]} />}
+      {writing && <RecordForm onSave={save} />}
       <p role="status" className="text-sm">{message}</p>
     </li>
   )

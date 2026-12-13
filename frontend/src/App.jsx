@@ -3,6 +3,7 @@ import { api, roleOf } from './api'
 import { Form, Icon } from './ui'
 import Booking from './Booking'
 import Visit from './Visit'
+import AdminPanel from './AdminPanel'
 
 const LOGIN = [['email', 'Email', 'email'], ['password', 'Password', 'password']]
 const NAMED = [['name', 'Full name'], ...LOGIN]
@@ -44,10 +45,7 @@ export default function App() {
       <header className="flex justify-between">{brand}<button onClick={logout}><Icon name="logout" /> Log out</button></header>
       {error && <p role="alert">{error}</p>}
       {role === 'ADMIN' ? (
-        <section className="panel max-w-sm">
-          <h2 className="mb-3 text-xl font-semibold">Add a doctor</h2>
-          <Form fields={NAMED} label="Add doctor" onSubmit={v => api('/admin/doctors', { method: 'POST', body: v })} />
-        </section>
+        <AdminPanel />
       ) : (
         <div className="grid items-start gap-5 md:grid-cols-2">
           {role === 'PATIENT' && <Booking onBooked={load} />}

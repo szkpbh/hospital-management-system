@@ -9,8 +9,9 @@ export default function Booking({ onBooked }) {
   const [doctorId, setDoctorId] = useState('')
   const [date, setDate] = useState('')
   const [message, setMessage] = useState('')
+  const [search, setSearch] = useState('')
 
-  useEffect(() => { api('/doctors').then(setDoctors).catch(e => setMessage(e.message)) }, [])
+  useEffect(() => { setDoctorId(''); api('/doctors?q=' + encodeURIComponent(search)).then(setDoctors).catch(e => setMessage(e.message)) }, [search])
 
   async function book(time) {
     try {
@@ -22,9 +23,10 @@ export default function Booking({ onBooked }) {
   return (
     <section className="panel space-y-3">
       <h2 className="text-xl font-semibold">Book a visit</h2>
+      <input aria-label="Search doctors" placeholder="Search by name or specialisation" className="field" value={search} onChange={e => setSearch(e.target.value)} />
       <select aria-label="Doctor" className="field" value={doctorId} onChange={e => setDoctorId(e.target.value)}>
         <option value="">Choose a doctor</option>
-        {doctors.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+        {doctors.map(d => <option key={d.id} value={d.id}>{d.name}, {d.specialisation}</option>)}
       </select>
       <input aria-label="Date" type="date" className="field" value={date} onChange={e => setDate(e.target.value)} />
       <div className="grid grid-cols-4 gap-2">

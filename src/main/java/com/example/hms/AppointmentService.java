@@ -54,7 +54,10 @@ public class AppointmentService {
                 .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Appointment not found"));
         if (!a.getStartTime().isAfter(LocalDateTime.now()))
             throw error(HttpStatus.CONFLICT, "Past appointments cannot be cancelled");
+        if (a.getStatus() == Appointment.Status.CANCELLED)
+            throw error(HttpStatus.CONFLICT, "Appointment is already cancelled");
         a.cancel();
+        events.publishEvent(new BookingMailer.Cancelled(a.getPatient().getEmail(), a.getDoctor().getName(), a.getStartTime()));
     }
 
     // Fixed 30-minute slots, 09:00 to 16:30, so "overlap" means "same start time"

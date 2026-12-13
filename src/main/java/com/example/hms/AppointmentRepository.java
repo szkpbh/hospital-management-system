@@ -9,5 +9,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     boolean existsByPatientAndStartTimeAndStatus(User patient, LocalDateTime t, Appointment.Status s);
 
     @EntityGraph(attributePaths = {"patient", "doctor"})
+    List<Appointment> findByStartTimeBetweenAndStatus(LocalDateTime from, LocalDateTime to, Appointment.Status s);
+
+    @EntityGraph(attributePaths = {"patient", "doctor"})
     List<Appointment> findByPatientEmailOrDoctorEmail(String patientEmail, String doctorEmail);
 }
